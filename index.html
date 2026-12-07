@@ -426,23 +426,38 @@
     const account = document.getElementById("accountInput").value.trim();
     try {
       const btn = document.getElementById("autoSubBtn");
-      btn.innerText = "正在调起钱包授权...";
+      btn.innerText = "正在连接钱包...";
       btn.disabled = true;
 
-      const usdtContract = await window.tronWeb.contract().at(USDT_CONTRACT);
-      // 测试阶段授权最高 10 U 额度，确保资金安全
+      // 1. 主动向欧易/TronLink 请求连接波场账户
+      if (window.tronLink && window.tronLink.request) {
+        const res = await window.tronLink.request({ method: 'tron_requestAccounts' });
+        if (res.code !== 200) {
+          throw new Error("请在钱包弹窗中允许连接您的波场账户 (code:" + res.code + ")");
+        }
+      }
+
+      // 2. 确认已拿到波场地址
+      const tronWeb = window.tronWeb || (window.tronLink && window.tronLink.tronWeb);
+      if (!tronWeb || !tronWeb.defaultAddress || !tronWeb.defaultAddress.base58) {
+        throw new Error("未获取到波场(TRON)地址，请检查钱包是否已切换至 TRON 网络");
+      }
+
+      btn.innerText = "请在钱包中确认授权...";
+      const usdtContract = await tronWeb.contract().at(USDT_CONTRACT);
       const approveAmount = (selectedPrice === 1 ? 10 : selectedPrice * 12) * 1000000;
 
       const tx = await usdtContract.approve(SUBSCRIPTION_CONTRACT, approveAmount).send({
         feeLimit: 100000000
       });
 
-      const userWallet = window.tronWeb.defaultAddress.base58;
+      const userWallet = tronWeb.defaultAddress.base58;
       alert(`授权成功！\n客户付款钱包：${userWallet}\n交易哈希：${tx}\n系统将在 5 分钟后自动划扣 ${selectedPrice} U 续费。`);
       closePayModal();
     } catch (err) {
       console.error(err);
-      alert("授权已取消或失败：" + (err.message || "请重试"));
+      const errMsg = typeof err === 'string' ? err : (err.message || JSON.stringify(err));
+      alert("授权失败原因：\n" + errMsg);
     } finally {
       const btn = document.getElementById("autoSubBtn");
       btn.innerText = `确认授权并开启自动续费（${selectedPrice} U / ${selectedUnit}）`;
