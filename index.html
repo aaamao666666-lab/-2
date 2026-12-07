@@ -1,175 +1,300 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>VIP 会员中心 - USDT 自动订阅收银台</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; }
-        .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; width: 100%; max-width: 440px; padding: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
-        .header { text-align: center; margin-bottom: 24px; }
-        .header h1 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 6px; }
-        .header p { font-size: 13px; color: #94a3b8; }
-        .user-badge { display: inline-block; background: #0f172a; border: 1px solid #334155; padding: 4px 12px; border-radius: 20px; font-size: 12px; color: #38bdf8; margin-top: 8px; }
-        .plans { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
-        .plan-item { border: 2px solid #334155; border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; background: #0f172a; }
-        .plan-item.active { border-color: #10b981; background: rgba(16, 185, 129, 0.08); }
-        .plan-title { font-size: 15px; font-weight: 600; color: #f8fafc; }
-        .plan-desc { font-size: 12px; color: #94a3b8; margin-top: 4px; }
-        .plan-price { font-size: 18px; font-weight: 700; color: #10b981; text-align: right; }
-        .plan-price span { font-size: 12px; font-weight: 400; color: #94a3b8; display: block; }
-        .btn-pay { width: 100%; background: #10b981; color: #fff; border: none; border-radius: 12px; padding: 15px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
-        .btn-pay:hover { background: #059669; }
-        .btn-pay:disabled { background: #475569; cursor: not-allowed; }
-        .status-box { margin-top: 16px; padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; display: none; word-break: break-all; }
-        .status-info { background: rgba(56, 189, 248, 0.1); border: 1px solid #0284c7; color: #7dd3fc; display: block; }
-        .status-success { background: rgba(16, 185, 129, 0.1); border: 1px solid #059669; color: #6ee7b7; display: block; }
-        .status-error { background: rgba(239, 68, 68, 0.1); border: 1px solid #dc2626; color: #fca5a5; display: block; }
-        .tips { margin-top: 20px; font-size: 12px; color: #64748b; text-align: center; line-height: 1.6; }
-        .tips a { color: #38bdf8; text-decoration: none; }
-        .copy-link-box { margin-top: 12px; padding-top: 12px; border-top: 1px solid #334155; text-align: center; }
-        .btn-copy { background: transparent; border: 1px solid #475569; color: #cbd5e1; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIP 会员订阅中心</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #0d1520;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: #16202e;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      border: 1px solid #243246;
+    }
+    .header { text-align: center; margin-bottom: 22px; }
+    .header h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+    .header p { font-size: 13px; color: #8c9bae; }
+
+    .step-label {
+      font-size: 13px;
+      color: #a3b3c6;
+      margin-bottom: 8px;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+    }
+    .input-box {
+      width: 100%;
+      background: #0f1722;
+      border: 1px solid #2c3d54;
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 20px;
+    }
+    .input-box:focus { border-color: #16b979; }
+
+    .plan-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; }
+    .plan-card {
+      background: #1c2838;
+      border: 1.5px solid #2c3d54;
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .plan-card.active { border-color: #16b979; background: rgba(22, 185, 121, 0.08); }
+    .plan-info h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .plan-info p { font-size: 12px; color: #8c9bae; }
+    .plan-price { text-align: right; }
+    .plan-price .amount { font-size: 20px; font-weight: 700; color: #16b979; }
+    .plan-price .unit { font-size: 12px; color: #8c9bae; }
+
+    .btn-primary {
+      width: 100%;
+      background: #16b979;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+
+    /* 点击订阅后直接展开的扫码付款区 */
+    .qr-panel {
+      margin-top: 18px;
+      background: #0f1722;
+      border: 1px solid #16b979;
+      border-radius: 12px;
+      padding: 18px 16px;
+      text-align: center;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .order-badge {
+      display: inline-block;
+      background: rgba(22, 185, 121, 0.15);
+      color: #16b979;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .exact-amount { font-size: 14px; color: #cbd5e1; margin-bottom: 10px; }
+    .exact-amount strong { color: #16b979; font-size: 22px; }
+    .qr-img {
+      width: 168px;
+      height: 168px;
+      background: #fff;
+      padding: 8px;
+      border-radius: 10px;
+      margin: 6px auto 12px;
+      display: block;
+    }
+    .addr-row {
+      background: #16202e;
+      border: 1px solid #2c3d54;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      word-break: break-all;
+      margin-bottom: 10px;
+      font-family: monospace;
+    }
+    .btn-copy {
+      width: 100%;
+      background: #243246;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-copy:active { background: #16b979; }
+
+    .sub-tip {
+      font-size: 12px;
+      color: #8c9bae;
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid #243246;
+      text-align: center;
+      font-size: 12px;
+      color: #6c7c90;
+    }
+    .footer a { color: #16b979; text-decoration: none; }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
 
-<div class="card">
-    <div class="header">
-        <h1>VIP 会员订阅收银台</h1>
-        <p>支持波场 TRC20-USDT 钱包安全订阅</p>
-        <div id="userBadge" class="user-badge" style="display:none;"></div>
+<div class="container">
+  <div class="header">
+    <h1>VIP 会员订阅收银台</h1>
+    <p>支持波场 TRC20-USDT · 实时到账自动续期</p>
+  </div>
+
+  <!-- 1. 账号信息 -->
+  <div class="step-label">
+    <span>1. 订阅账号 / 公司名称</span>
+    <span style="color:#16b979;font-size:12px;">* 必填</span>
+  </div>
+  <input type="text" id="accountInput" class="input-box" placeholder="请输入您的会员账号或企业名称" />
+
+  <!-- 2. 选择套餐 -->
+  <div class="step-label">
+    <span>2. 选择订阅套餐</span>
+  </div>
+  <div class="plan-list" id="planList">
+    <div class="plan-card" data-price="150" data-name="测试体验版">
+      <div class="plan-info">
+        <h3>测试体验版</h3>
+        <p>基础功能体验 · 按月订阅</p>
+      </div>
+      <div class="plan-price">
+        <div class="amount">150 U</div>
+        <div class="unit">/ 月</div>
+      </div>
     </div>
 
-    <div class="plans" id="planList">
-        <div class="plan-item" data-amount="150" onclick="selectPlan(this, 150)">
-            <div>
-                <div class="plan-title">测试体验版</div>
-                <div class="plan-desc">基础功能体验 · 按月自动续订</div>
-            </div>
-            <div class="plan-price">150 U<span>/ 月</span></div>
-        </div>
-        <div class="plan-item active" data-amount="1000" onclick="selectPlan(this, 1000)">
-            <div>
-                <div class="plan-title">月度订阅会员 (推荐)</div>
-                <div class="plan-desc">完整工作台权限 · 24H 云端运行</div>
-            </div>
-            <div class="plan-price">1000 U<span>/ 月</span></div>
-        </div>
-        <div class="plan-item" data-amount="2000" onclick="selectPlan(this, 2000)">
-            <div>
-                <div class="plan-title">高级机器人套餐</div>
-                <div class="plan-desc">高并发独享节点 · 优先技术支持</div>
-            </div>
-            <div class="plan-price">2000 U<span>/ 月</span></div>
-        </div>
+    <div class="plan-card active" data-price="1000" data-name="月度订阅会员">
+      <div class="plan-info">
+        <h3>月度订阅会员（推荐）</h3>
+        <p>完整工作台权限 · 24H 云端运行</p>
+      </div>
+      <div class="plan-price">
+        <div class="amount">1000 U</div>
+        <div class="unit">/ 月</div>
+      </div>
     </div>
 
-    <button id="payBtn" class="btn-pay" onclick="startSubscription()">连接波场钱包并订阅</button>
-
-    <div id="statusBox" class="status-box"></div>
-
-    <div class="copy-link-box">
-        <button class="btn-copy" onclick="copyPageUrl()">手机扫码付款：复制当前页面链接到钱包打开</button>
+    <div class="plan-card" data-price="2000" data-name="高级机器人套餐">
+      <div class="plan-info">
+        <h3>高级机器人套餐</h3>
+        <p>高并发独享节点 · 优先技术支持</p>
+      </div>
+      <div class="plan-price">
+        <div class="amount">2000 U</div>
+        <div class="unit">/ 月</div>
+      </div>
     </div>
+  </div>
 
-    <div class="tips">
-        请在 <b>欧易 Web3 钱包 / TP钱包 / TronLink</b> 内置浏览器打开本页<br>
-        如需人工协助或大额定制，请 <a href="https://t.me/AM8818888" target="_blank">联系客服 (@AM8818888)</a>
+  <!-- 主按钮：点下去直接出扫码 -->
+  <button class="btn-primary" id="subscribeBtn" onclick="showQrPay()">
+    立即订阅（1000 U / 月）
+  </button>
+
+  <!-- 点击后直接展示的扫码收款面板 -->
+  <div id="qrPanel" class="qr-panel hidden">
+    <div class="order-badge" id="orderSummary">正在为账号【-】订阅</div>
+    <div class="exact-amount">
+      请扫码支付（TRC20-USDT）：<strong id="payAmountText">1000 U</strong>
     </div>
+    <img id="qrCodeImg" class="qr-img" src="" alt="收款二维码" />
+    <div class="addr-row" id="walletAddr">THV4dVFZLRb2LpcAZGYKaeEktxo5G9GiTp</div>
+    <button class="btn-copy" onclick="copyAddress()">一键复制收款地址</button>
+    <p class="sub-tip">支持比特派、欧易、币安或任意钱包扫码/复制转账<br/>到账后系统自动为您的账号开通/续期 30 天</p>
+  </div>
+
+  <div class="footer">
+    大额定制或企业对公结算，请 <a href="https://t.me/AM8818888" target="_blank">联系客服 (@AM8818888)</a>
+  </div>
 </div>
 
 <script>
-    // 你的专属 TRC20 订阅收款合约地址
-    const SPENDER_CONTRACT = "TNysBSkqLDzdx38SFBCHoejwK6CRuhQHc6";
-    // 波场主网官方 USDT 合约地址（固定不变）
-    const USDT_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t";
+  const RECEIVER_ADDRESS = "THV4dVFZLRb2LpcAZGYKaeEktxo5G9GiTp";
+  let selectedPrice = 1000;
+  let selectedPlan = "月度订阅会员";
 
-    let selectedMonthlyAmount = 1000;
+  window.onload = function () {
+    // 预生成二维码
+    document.getElementById("qrCodeImg").src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" + RECEIVER_ADDRESS;
+
+    // 自动填入链接中的 ?user= 参数
     const urlParams = new URLSearchParams(window.location.search);
-    const currentUser = urlParams.get('user') || '';
-    const presetPlan = urlParams.get('plan');
+    const userParam = urlParams.get("user");
+    if (userParam) {
+      document.getElementById("accountInput").value = userParam;
+    }
+  };
 
-    // 初始化用户信息和默认套餐
-    window.onload = function() {
-        if (currentUser) {
-            const badge = document.getElementById('userBadge');
-            badge.style.display = 'inline-block';
-            badge.innerText = '当前订阅账号: ' + currentUser;
-        }
-        if (presetPlan && ['150', '1000', '2000'].includes(presetPlan)) {
-            const targetEl = document.querySelector(`.plan-item[data-amount="${presetPlan}"]`);
-            if (targetEl) selectPlan(targetEl, Number(presetPlan));
-        }
-    };
+  // 套餐切换
+  document.querySelectorAll(".plan-card").forEach((card) => {
+    card.addEventListener("click", function () {
+      document.querySelectorAll(".plan-card").forEach((c) => c.classList.remove("active"));
+      this.classList.add("active");
+      selectedPrice = Number(this.getAttribute("data-price"));
+      selectedPlan = this.getAttribute("data-name");
 
-    function selectPlan(el, amount) {
-        document.querySelectorAll('.plan-item').forEach(item => item.classList.remove('active'));
-        el.classList.add('active');
-        selectedMonthlyAmount = amount;
+      document.getElementById("subscribeBtn").innerText = `立即订阅（${selectedPrice} U / 月）`;
+      document.getElementById("payAmountText").innerText = selectedPrice + " U";
+
+      // 如果二维码面板已经展开，同步更新账号和套餐显示
+      const account = document.getElementById("accountInput").value.trim();
+      if (account) {
+        document.getElementById("orderSummary").innerText = `账号：${account} · ${selectedPlan}`;
+      }
+    });
+  });
+
+  // 点击立即订阅 → 直接展开扫码界面
+  function showQrPay() {
+    const account = document.getElementById("accountInput").value.trim();
+    if (!account) {
+      alert("请先在上方填写您的会员账号或公司名称！");
+      document.getElementById("accountInput").focus();
+      return;
     }
 
-    function showStatus(type, html) {
-        const box = document.getElementById('statusBox');
-        box.className = 'status-box status-' + type;
-        box.innerHTML = html;
-    }
+    document.getElementById("orderSummary").innerText = `账号：${account} · ${selectedPlan}`;
+    document.getElementById("payAmountText").innerText = selectedPrice + " U";
+    const panel = document.getElementById("qrPanel");
+    panel.classList.remove("hidden");
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 
-    function copyPageUrl() {
-        navigator.clipboard.writeText(window.location.href).then(() => {
-            alert('链接已复制！请打开手机钱包（欧易Web3 / TP钱包）的「发现/浏览器」粘贴打开即可。');
-        });
-    }
-
-    async function startSubscription() {
-        const btn = document.getElementById('payBtn');
-        
-        // 检测波场钱包环境
-        if (!window.tronWeb || !window.tronWeb.defaultAddress || !window.tronWeb.defaultAddress.base58) {
-            // 尝试请求连接 TronLink
-            if (window.tronLink && window.tronLink.request) {
-                try {
-                    await window.tronLink.request({ method: 'tron_requestAccounts' });
-                } catch (e) {
-                    showStatus('error', '未检测到波场钱包或连接被拒绝。<br>请使用 <b>TronLink 插件</b> 或在手机端 <b>欧易 Web3 / TP 钱包浏览器</b> 中打开此链接。');
-                    return;
-                }
-            } else {
-                showStatus('error', '未检测到波场钱包环境！<br>请复制本页链接，在手机 <b>欧易 Web3 钱包 / TokenPocket</b> 浏览器中打开。');
-                return;
-            }
-        }
-
-        const userAddress = window.tronWeb.defaultAddress.base58;
-        // 授权 12 个月的累计额度，确保后续年度内每月自动续费无需重复签名（USDT 精度为 6 位）
-        const annualAllowance = selectedMonthlyAmount * 12 * 1000000;
-
-        try {
-            btn.disabled = true;
-            btn.innerText = '请在钱包中确认授权...';
-            showStatus('info', `已连接钱包: <b>${userAddress}</b><br>正在唤起钱包确认 ${selectedMonthlyAmount} USDT/月 订阅授权...`);
-
-            const usdtInstance = await window.tronWeb.contract().at(USDT_CONTRACT);
-            const txId = await usdtInstance.approve(SPENDER_CONTRACT, annualAllowance).send({
-                feeLimit: 100000000
-            });
-
-            btn.innerText = '订阅授权已完成';
-            showStatus('success', `
-                <b>✅ 订阅授权成功！</b><br>
-                订阅账号：${currentUser || '未指定（请发钱包地址给客服）'}<br>
-                套餐档位：${selectedMonthlyAmount} USDT / 月<br>
-                付款钱包：${userAddress}<br>
-                交易哈希：${txId}<br><br>
-                请截图此页面发送给 <a href="https://t.me/AM8818888" target="_blank" style="color:#fff;text-decoration:underline;">客服 (@AM8818888)</a> 立即为您激活账号。
-            `);
-        } catch (err) {
-            console.error(err);
-            btn.disabled = false;
-            btn.innerText = '重新连接并订阅';
-            showStatus('error', '授权未完成或已取消：' + (err.message || JSON.stringify(err)));
-        }
-    }
+  // 一键复制收款地址
+  function copyAddress() {
+    navigator.clipboard.writeText(RECEIVER_ADDRESS).then(() => {
+      alert(`收款地址已复制！\n请向该地址转入 ${selectedPrice} USDT（TRC20）。`);
+    });
+  }
 </script>
 
 </body>
